@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gaztech Invoice Generator</title>
+
+  <!-- ✅ PWA Essentials -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#4A90E2" />
+  <link rel="icon" href="icon-192.png" sizes="192x192" />
+
+  <!-- ✅ Styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="invoice-container">
+    <h1>Gaztech Invoice Generator</h1>
+    <table id="invoice-table"></table>
+    <button onclick="addItemRow()">➕ Add Item</button>
+
+    <div>
+      <label for="tip-input">Add a tip (%):</label>
+      <input type="number" id="tip-input" value="0" min="0" max="100" oninput="updateTotals()" />
+    </div>
+
+    <h2>Total: <span id="grand-total">£0.00</span></h2>
+    <p id="thank-you" class="thank-you"></p>
+
+    <button onclick="exportPDF()">📄 Export PDF</button>
+    <button id="install-btn" style="display:none;">📲 Install App</button>
+  </div>
+
+  <!-- ✅ Embedded Script -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      addItemRow();
+      updateTotals();
+    });
+
+    function addItemRow() {
+      const table = document.getElementById("invoice-table");
+      const row = table.insertRow(-1);
+      row.innerHTML = `
+        <td><input type="text" placeholder="Item name" /></td>
+        <td><input type="number" placeholder="Qty" min="1" value="1" /></td>
+        <td><input type="number" placeholder="Price" min="0" step="0.01" value="0.00" /></td>
+        <td class="total-cell">£0.00</td>
+        <td><button onclick="removeItemRow(this)">❌</button></td>
+      `;
+      row.querySelectorAll("input").forEach(input => {
+        input.addEventListener("input", updateTotals);
+      });
+    }
+
+    function removeItemRow(button) {
+      const row = button.closest("tr");
+      row.remove();
+      updateTotals();
+    }
+
+    function updateTotals() {
+      const table = document.getElementById("invoice-table");
+      let grandTotal = 0;
+      Array.from(table.rows).forEach(row => {
+        const qty = row.cells[1]?.querySelector("input")?.valueAsNumber || 0;
+        const price = row.cells[2]?.querySelector("input")?.valueAsNumber || 0;
+        const total = qty * price;
+        if (row.cells[3]) row.cells[3].textContent = `£${total.toFixed(2)}`;
+        grandTotal += total;
+      });
+
+      const tipPercent = document.getElementById("tip-input")?.valueAsNumber || 0;
+      const tipAmount = grandTotal * (tipPercent / 100);
+      const finalTotal = grandTotal + tipAmount;
+
+      document.getElementById("grand-total").textContent = `£${finalTotal.toFixed(2)}`;
+      document.getElementById("thank-you").textContent = `Thank you for your support — every tip helps us grow ❤️`;
+    }
+
+    function exportPDF() {
+      const element = document.getElementById("invoice-container");
+      html2pdf().from(element).save("Gaztech-Invoice.pdf");
+    }
+
+    // ✅ Service Worker Registration
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js")
+        .then(reg => console.log("Service Worker registered:", reg))
+        .catch(err => console.error("Service Worker error:", err));
+    }
+
+    // ✅ Install Prompt
+    let deferredPrompt;
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const installBtn = document.getElementById("install-btn");
+      installBtn.style.display = "block";
+      installBtn.addEventListener("click", () => {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(choice => {
+          installBtn.style.display = "none";
+        });
+      });
+    });
+  </script>
+
+  <!-- ✅ External PDF Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</body>
+</html>
