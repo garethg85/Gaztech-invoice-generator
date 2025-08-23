@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Invoice Calculator</title>
+  <title>Gaztech Invoice Tool</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -13,25 +14,47 @@
     .container {
       border: 2px solid gold;
       padding: 20px;
-      max-width: 600px;
+      max-width: 800px;
       margin: auto;
       background: #222;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .header h1 {
+      color: gold;
+      margin: 0;
+    }
+    .grid {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .left, .right {
+      flex: 1;
+      min-width: 300px;
     }
     label {
       display: block;
       margin-top: 10px;
       font-weight: bold;
     }
-    input[type="number"], input[type="text"] {
+    input[type="number"], input[type="text"], textarea {
       width: 100%;
-      padding: 8px;
+      padding: 6px;
       margin-top: 5px;
       border: 1px solid gold;
       background: #000;
       color: #fff;
+      box-sizing: border-box;
     }
     input[readonly] {
       background: #333;
+    }
+    textarea {
+      height: 120px;
+      resize: vertical;
     }
     table {
       width: 100%;
@@ -60,25 +83,36 @@
 </head>
 <body>
   <div class="container">
-    <h2>Invoice Calculator</h2>
+    <div class="header">
+      <h1>Gaztech Invoice Tool</h1>
+    </div>
 
-    <label for="rate">Hourly Rate (£):</label>
-    <input type="number" id="rate" value="25" min="1" max="150" oninput="updateTotals()">
+    <div class="grid">
+      <div class="left">
+        <label for="rate">Hourly Rate (£):</label>
+        <input type="number" id="rate" value="25" min="1" max="150" oninput="updateTotals()">
 
-    <label for="hours">Hours Worked:</label>
-    <input type="number" id="hours" value="0" oninput="updateTotals()">
+        <label for="hours">Hours Worked:</label>
+        <input type="number" id="hours" value="0" oninput="updateTotals()">
 
-    <label for="materials">Materials (£):</label>
-    <input type="number" id="materials" value="0" oninput="updateTotals()">
+        <label for="materials">Materials (£):</label>
+        <input type="number" id="materials" value="0" oninput="updateTotals()">
 
-    <label for="total">Total (£):</label>
-    <input type="text" id="total" readonly>
+        <label for="total">Total (£):</label>
+        <input type="text" id="total" readonly>
 
-    <label for="tip">Tip (%):</label>
-    <input type="number" id="tip" value="0" oninput="updateTotals()">
+        <label for="tip">Tip (%):</label>
+        <input type="number" id="tip" value="0" oninput="updateTotals()">
 
-    <label for="grandTotal">Grand Total (£):</label>
-    <input type="text" id="grandTotal" readonly>
+        <label for="grandTotal">Grand Total (£):</label>
+        <input type="text" id="grandTotal" readonly>
+      </div>
+
+      <div class="right">
+        <label for="notes">Customer Notes / Overview:</label>
+        <textarea id="notes" placeholder="Add a breakdown, summary, or message for your customer..."></textarea>
+      </div>
+    </div>
 
     <table id="items">
       <thead>
@@ -96,10 +130,9 @@
 
     <button onclick="downloadPDF()">Download as PDF</button>
 
-    <div class="note">Room for extra customer info, notes, or terms.</div>
+    <div class="note">Thank you for using Gaztech. We appreciate your business.</div>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
     const rateInput = document.getElementById("rate");
     const hoursInput = document.getElementById("hours");
@@ -107,6 +140,7 @@
     const tipInput = document.getElementById("tip");
     const totalField = document.getElementById("total");
     const grandTotalField = document.getElementById("grandTotal");
+    const notesInput = document.getElementById("notes");
     const itemsTable = document.getElementById("items").getElementsByTagName("tbody")[0];
 
     function updateTotals() {
@@ -149,13 +183,52 @@
     async function downloadPDF() {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
-      doc.text("Invoice Summary", 10, 10);
-      doc.text(`Hourly Rate: £${rateInput.value}`, 10, 20);
-      doc.text(`Hours Worked: ${hoursInput.value}`, 10, 30);
-      doc.text(`Materials: £${materialsInput.value}`, 10, 40);
-      doc.text(`Total: £${totalField.value}`, 10, 50);
-      doc.text(`Tip: ${tipInput.value}%`, 10, 60);
-      doc.text(`Grand Total: £${grandTotalField.value}`, 10, 70);
+      let y = 10;
+
+      doc.setFontSize(14);
+      doc.text("Gaztech Invoice Summary", 10, y); y += 10;
+
+      doc.setFontSize(12);
+      doc.text(`Hourly Rate: £${rateInput.value}`, 10, y); y += 10;
+      doc.text(`Hours Worked: ${hoursInput.value}`, 10, y); y += 10;
+      doc.text(`Materials: £${materialsInput.value}`, 10, y); y += 10;
+      doc.text(`Total: £${totalField.value}`, 10, y); y += 10;
+      doc.text(`Tip: ${tipInput.value}%`, 10, y); y += 10;
+      doc.text(`Grand Total: £${grandTotalField.value}`, 10, y); y += 10;
+
+      doc.text("Customer Notes:", 10, y); y += 10;
+      const notes = notesInput.value || "(none)";
+      const splitNotes = doc.splitTextToSize(notes, 180);
+      doc.text(splitNotes, 10, y); y += splitNotes.length * 7;
+
+      y += 10;
+      doc.setFontSize(13);
+      doc.text("Itemized Breakdown:", 10, y); y += 10;
+      doc.setFontSize(11);
+      doc.text("Description", 10, y);
+      doc.text("Qty", 80, y);
+      doc.text("Price", 100, y);
+      doc.text("Total", 130, y);
+      y += 6;
+
+      for (let row of itemsTable.rows) {
+        const desc = row.cells[0].querySelector("input").value || "";
+        const qty = row.cells[1].querySelector("input").value || "0";
+        const price = row.cells[2].querySelector("input").value || "0";
+        const total = row.cells[3].querySelector("input").value || "0";
+
+        doc.text(desc, 10, y);
+        doc.text(qty, 80, y);
+        doc.text(`£${price}`, 100, y);
+        doc.text(`£${total}`, 130, y);
+        y += 6;
+        if (y > 270) { doc.addPage(); y = 10; }
+      }
+
+      y += 10;
+      doc.setFontSize(12);
+      doc.text("Thank you for choosing Gaztech.", 10, y);
+
       doc.save("invoice.pdf");
     }
 
