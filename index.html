@@ -2,90 +2,164 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Hourly Earnings Calculator</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <title>Invoice Calculator</title>
   <style>
     body {
       font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
       padding: 20px;
-      max-width: 400px;
+    }
+    .container {
+      border: 2px solid gold;
+      padding: 20px;
+      max-width: 600px;
       margin: auto;
+      background: #222;
     }
-    label, input {
+    label {
       display: block;
-      margin-bottom: 10px;
+      margin-top: 10px;
+      font-weight: bold;
     }
-    input {
+    input[type="number"], input[type="text"] {
       width: 100%;
       padding: 8px;
-      box-sizing: border-box;
+      margin-top: 5px;
+      border: 1px solid gold;
+      background: #000;
+      color: #fff;
+    }
+    input[readonly] {
+      background: #333;
+    }
+    table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid gold;
+      padding: 8px;
+      text-align: left;
     }
     button {
+      margin-top: 15px;
       padding: 10px;
-      width: 100%;
-      margin-top: 10px;
-      background-color: #0078D7;
-      color: white;
+      background: gold;
+      color: black;
       border: none;
       cursor: pointer;
     }
-    button:hover {
-      background-color: #005EA6;
-    }
-    #result {
+    .note {
       margin-top: 20px;
-      font-weight: bold;
+      font-style: italic;
+      color: #ccc;
     }
   </style>
 </head>
 <body>
+  <div class="container">
+    <h2>Invoice Calculator</h2>
 
-  <h2>Hourly Earnings Calculator</h2>
+    <label for="rate">Hourly Rate (£):</label>
+    <input type="number" id="rate" value="25" min="1" max="150" oninput="updateTotals()">
 
-  <label for="hourlyRate">Your hourly rate (£):</label>
-  <input type="number" id="hourlyRate" value="25" min="1" max="150" step="1">
+    <label for="hours">Hours Worked:</label>
+    <input type="number" id="hours" value="0" oninput="updateTotals()">
 
-  <label for="hoursWorked">Hours worked:</label>
-  <input type="number" id="hoursWorked" value="1" min="0" step="0.1">
+    <label for="materials">Materials (£):</label>
+    <input type="number" id="materials" value="0" oninput="updateTotals()">
 
-  <button onclick="calculateEarnings()">Calculate Earnings</button>
-  <button onclick="downloadPDF()">Download as PDF</button>
+    <label for="total">Total (£):</label>
+    <input type="text" id="total" readonly>
 
-  <p id="result"></p>
+    <label for="tip">Tip (%):</label>
+    <input type="number" id="tip" value="0" oninput="updateTotals()">
 
+    <label for="grandTotal">Grand Total (£):</label>
+    <input type="text" id="grandTotal" readonly>
+
+    <table id="items">
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th>Qty</th>
+          <th>Price</th>
+          <th>Total</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button onclick="addItem()">Add Item</button>
+
+    <button onclick="downloadPDF()">Download as PDF</button>
+
+    <div class="note">Room for extra customer info, notes, or terms.</div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
-    function calculateEarnings() {
-      const hourlyRate = parseFloat(document.getElementById('hourlyRate').value);
-      const hoursWorked = parseFloat(document.getElementById('hoursWorked').value);
+    const rateInput = document.getElementById("rate");
+    const hoursInput = document.getElementById("hours");
+    const materialsInput = document.getElementById("materials");
+    const tipInput = document.getElementById("tip");
+    const totalField = document.getElementById("total");
+    const grandTotalField = document.getElementById("grandTotal");
+    const itemsTable = document.getElementById("items").getElementsByTagName("tbody")[0];
 
-      if (isNaN(hourlyRate) || isNaN(hoursWorked)) {
-        document.getElementById('result').textContent = "Please enter valid numbers.";
-        return;
-      }
+    function updateTotals() {
+      const rate = parseFloat(rateInput.value) || 0;
+      const hours = parseFloat(hoursInput.value) || 0;
+      const materials = parseFloat(materialsInput.value) || 0;
+      const tip = parseFloat(tipInput.value) || 0;
 
-      if (hourlyRate > 150) {
-        document.getElementById('result').textContent = "Hourly rate must be £150 or less.";
-        return;
-      }
+      const total = hours * rate + materials;
+      const grandTotal = total + (total * tip / 100);
 
-      const earnings = hourlyRate * hoursWorked;
-      document.getElementById('result').textContent = `Estimated earnings: £${earnings.toFixed(2)}`;
+      totalField.value = total.toFixed(2);
+      grandTotalField.value = grandTotal.toFixed(2);
+    }
+
+    function addItem() {
+      const row = itemsTable.insertRow();
+      row.innerHTML = `
+        <td><input type="text" placeholder="Description"></td>
+        <td><input type="number" value="1" min="0" oninput="updateItemTotal(this)"></td>
+        <td><input type="number" value="0" min="0" oninput="updateItemTotal(this)"></td>
+        <td><input type="text" readonly></td>
+        <td><button onclick="removeItem(this)">Remove</button></td>
+      `;
+    }
+
+    function updateItemTotal(input) {
+      const row = input.closest("tr");
+      const qty = parseFloat(row.cells[1].querySelector("input").value) || 0;
+      const price = parseFloat(row.cells[2].querySelector("input").value) || 0;
+      const total = qty * price;
+      row.cells[3].querySelector("input").value = total.toFixed(2);
+    }
+
+    function removeItem(button) {
+      const row = button.closest("tr");
+      row.remove();
     }
 
     async function downloadPDF() {
-      const resultText = document.getElementById('result').textContent;
-      if (!resultText) {
-        alert("Please calculate earnings first.");
-        return;
-      }
-
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
-      doc.text("Hourly Earnings Summary", 10, 10);
-      doc.text(resultText, 10, 20);
-      doc.save("earnings.pdf");
+      doc.text("Invoice Summary", 10, 10);
+      doc.text(`Hourly Rate: £${rateInput.value}`, 10, 20);
+      doc.text(`Hours Worked: ${hoursInput.value}`, 10, 30);
+      doc.text(`Materials: £${materialsInput.value}`, 10, 40);
+      doc.text(`Total: £${totalField.value}`, 10, 50);
+      doc.text(`Tip: ${tipInput.value}%`, 10, 60);
+      doc.text(`Grand Total: £${grandTotalField.value}`, 10, 70);
+      doc.save("invoice.pdf");
     }
-  </script>
 
+    updateTotals();
+  </script>
 </body>
 </html>
