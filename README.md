@@ -17,7 +17,7 @@ A sleek, offline-ready invoice generator designed for speed, simplicity, and bra
 
 ## 📸 Screenshots
 
-*Add screenshots here once you have them — recommended: form view, invoice preview, mobile view*
+![App Screenshot](screenshot.png)
 
 ---
 
@@ -87,3 +87,4 @@ Found a bug? Want a feature? Open an issue or reach out via [Gaztech Contact For
 ## 🔗 Live Demo *(optional)*
 
 👉 [Try the live demo](https://yourusername.github.io/Gaztech-invoice-generator/)
+
