@@ -1,73 +1,174 @@
-/* Gaztech Invoice Generator Styles */
-
+/* Base Layout */
 body {
-  font-family: 'Segoe UI', sans-serif;
-  margin: 0;
+  font-family: Arial, sans-serif;
+  margin: 20px;
+  background: white;
+  color: black;
+}
+
+/* Invoice Container */
+#invoice {
+  background: white;
   padding: 20px;
-  background: #f9f9f9;
-  color: #333;
-}
-
-header {
-  text-align: center;
-  margin-bottom: 20px;
-}
-
-.logo {
-  max-width: 150px;
-}
-
-h1 {
-  font-size: 24px;
-  margin: 10px 0;
-}
-
-.invoice-box {
-  background: #fff;
-  padding: 20px;
-  border: 1px solid #ccc;
-  max-width: 600px;
+  border-radius: 6px;
+  max-width: 900px;
   margin: auto;
-  box-shadow: 0 0 10px rgba(0,0,0,0.05);
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
 }
 
+/* Branding */
+.brand-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30px;
+  border-bottom: 2px solid gold;
+  padding-bottom: 10px;
+}
+
+.brand-logo {
+  height: 50px;
+  width: 50px;
+  background-color: black;
+  border-radius: 50%;
+}
+
+.brand-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: black;
+  margin-left: 15px;
+}
+
+.brand-subtitle {
+  font-size: 14px;
+  color: gold;
+}
+
+/* Headings */
+h1 {
+  text-align: center;
+  margin-bottom: 30px;
+  color: black;
+}
+
+/* Grid Layout */
+.invoice-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+}
+
+.left-column, .right-column {
+  flex: 1;
+  min-width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* Labels & Inputs */
 label {
-  display: block;
-  margin-top: 10px;
+  font-weight: bold;
+  color: black;
+}
+
+input[type="text"],
+input[type="number"],
+textarea {
+  padding: 10px;
+  font-size: 16px;
+  border: 1px solid gold;
+  border-radius: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  background: white;
+  color: black;
+}
+
+input[readonly] {
+  background-color: #f0f0f0;
   font-weight: bold;
 }
 
-input, textarea {
+textarea {
+  height: 120px;
+  resize: vertical;
+}
+
+/* Table Styling */
+table {
   width: 100%;
+  border-collapse: collapse;
+  margin-top: 30px;
+  margin-bottom: 15px;
+}
+
+th, td {
+  border: 1px solid gold;
   padding: 8px;
-  margin-top: 5px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-}
-
-.tip-section {
-  margin-top: 20px;
-  background: #eef;
-  padding: 10px;
-  border-radius: 4px;
-}
-
-.tip-section p {
-  font-size: 13px;
-  color: #555;
-}
-
-.thank-you {
-  margin-top: 20px;
-  font-style: italic;
-  color: #0077cc;
   text-align: center;
 }
 
-footer {
-  margin-top: 40px;
-  text-align: center;
-  font-size: 12px;
-  color: #777;
+th {
+  background: #fff8dc;
+  color: black;
+}
 
+/* Buttons */
+.buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+button {
+  padding: 10px 18px;
+  border: none;
+  background: black;
+  color: gold;
+  cursor: pointer;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+button:hover {
+  background: gold;
+  color: black;
+}
+
+/* Grand Total Display */
+#grandTotal {
+  font-weight: bold;
+  text-align: right;
+  margin-bottom: 10px;
+}
+
+/* Print Optimization */
+@media print {
+  body {
+    background: white;
+    margin: 0;
+    padding: 0;
+  }
+
+  .brand-header,
+  .buttons {
+    display: none;
+  }
+
+  input, textarea {
+    border: none;
+    padding: 0;
+    font-size: 16px;
+  }
+
+  label {
+    font-weight: normal;
+  }
+
+  th {
+    background: #f0f0f0;
+  }
 }
